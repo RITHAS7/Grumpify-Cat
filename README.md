@@ -1,6 +1,17 @@
 lesson 1
-learned why we are using cyclegan and not ordinary gan and how the loss function is structured and why there are multiple loss functions combined
+learned why we are using cyclegan and not ordinary gan and how the loss function is structured and why there are multiple loss functions combined and created l1 loss fn
 
 lesson 2
 verified my system and software versions and project structure alongwith the dataset download
 
+lesson 3
+used pathlib to get image paths and split them into train,eval,test (80:10:10) splits and do unpaired sampling as the dataset A and B have diff sizes
+
+lesson 4
+used pillow to load the image array and used matplotlib to display the image, made the pre/postprocess functions to make it float,normalized nchw tensors and used l1 loss fn (cycle consistency)
+
+lesson 5
+made a neuron using wx + b and dot prdt and made layer using matrix mult and broadcasting in numpy, learned why activation functions like relu,leaky relu,sigmoid,tanh are used and counting parameters
+
+lesson 6
+initialized weights and bias with random and w in a standard normal and using fan-in for variance scaling , made dense layer classes and mlp classes and forward function to do forward pass of the nn

@@ -113,16 +113,6 @@ print("Output shape:", output.shape)
 print("Total parameters:", model.count_parameters())
 
 
-
-# Test these three architectures using the same four-example input batch.
-# Architecture	Expected output shape	Parameters
-# [3, 4, 3, 2]	(4, 2)	39
-# [3, 8, 1]	(4, 1)	41
-# [3, 16, 8, 2]	(4, 2)	218
-
-# Use assertions rather than only printing the outputs.
-
-# Also verify that calling model.forward(X) twice on the same model produces identical predictions, since no parameters are being updated.
 model2 = MLP([3, 4, 3, 2])
 output2 = model2.forward(X)
 assert output2.shape == (4, 2), "Expected output shape is (4, 2)"
