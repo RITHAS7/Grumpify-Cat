@@ -15,3 +15,7 @@ made a neuron using wx + b and dot prdt and made layer using matrix mult and bro
 
 lesson 6
 initialized weights and bias with random and w in a standard normal and using fan-in for variance scaling , made dense layer classes and mlp classes and forward function to do forward pass of the nn
+
+lesson 7
+learned the various loss functions like mse,mae,bce and their gradients, used central approximation to verify the gradients
+
