@@ -34,7 +34,7 @@ def mae_gradient(prediction, target):
 
 def bce_gradient(prediction, target):
     probabilities = np.clip(prediction, 1e-7, 1 - 1e-7)
-    return (probabilities - target) / (probabilities * (1 - probabilities) * prediction.size)
+    return (probabilities - target) / (probabilities * (1 - probabilities) * probabilities.size)
 
 print("MSE Gradient:", mse_gradient(prediction, target))
 print("MAE Gradient:", mae_gradient(prediction, target))
@@ -66,11 +66,15 @@ for i in range(prediction.size):
         analytical[i], numerical, atol=1e-6
     )
 
-analytical = mae_gradient(prediction, target)
+mae_prediction =  np.array(
+    [2, 5, 1.5], dtype=np.float64
+)
 
-for i in range(prediction.size):
+analytical = mae_gradient(mae_prediction, target)
+
+for i in range(mae_prediction.size):
     numerical = numerical_gradient(
-        mae_loss, prediction, target, i
+        mae_loss, mae_prediction, target, i
     )
 
     print("Analytical:", analytical[i])
@@ -120,4 +124,4 @@ print("MAE Loss:", mae_loss(output, Y))
 grad = mse_gradient(output, Y)
 
 print("MSE Gradient:", grad)
-print(grad.shape())
+print(grad.shape)
