@@ -19,3 +19,11 @@ initialized weights and bias with random and w in a standard normal and using fa
 lesson 7
 learned the various loss functions like mse,mae,bce and their gradients, used central approximation to verify the gradients
 
+lesson 8
+implemented .backward() in my own mlp using numpy and ran tests against classic numerical gradient versions and it passed
+
+lesson 9
+implemented sgd, momentum, adam optimizers and the train function to train the model using a specific optimizer for epochs
+
+lesson 10
+learned how the modules and optimizers i made in numpy work in pytorch and ran tests between them and trained an xor model on it on the gpu
