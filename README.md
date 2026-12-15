@@ -27,3 +27,6 @@ implemented sgd, momentum, adam optimizers and the train function to train the m
 
 lesson 10
 learned how the modules and optimizers i made in numpy work in pytorch and ran tests between them and trained an xor model on it on the gpu
+
+lesson 11
+learned image interpolation techniques like nearest neighbor and bilinear and implemented the actual train and eval transforms to be used in the cyclegan in transforms and the unpaired image dataset sampling class in dataset, the data splits are saved in config json
