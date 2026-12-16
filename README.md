@@ -30,3 +30,6 @@ learned how the modules and optimizers i made in numpy work in pytorch and ran t
 
 lesson 11
 learned image interpolation techniques like nearest neighbor and bilinear and implemented the actual train and eval transforms to be used in the cyclegan in transforms and the unpaired image dataset sampling class in dataset, the data splits are saved in config json
+
+lesson 12
+learned what convolutions are implemented a version in numpy and ran it on the grumpify cat dataset to get feature maps, also what receptive fields are, how images are seen by the networks
