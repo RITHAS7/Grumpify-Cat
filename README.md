@@ -33,3 +33,9 @@ learned image interpolation techniques like nearest neighbor and bilinear and im
 
 lesson 12
 learned what convolutions are implemented a version in numpy and ran it on the grumpify cat dataset to get feature maps, also what receptive fields are, how images are seen by the networks
+
+lesson 13
+made a fashion mnist classifier using pytorch with 3 layer convolutions and 2 layer max pool and relu and then flattened to linear model and used cross entropy loss with softmax in pytorch to get the probabilities and got 91% accuracy on validation dataset
+
+lesson 14
+learned how the second half of cnn architecture is where it upsamples, upsample convolution and transpose convolution, batch and instance normalization, residual blocks and how these different layers are stacked
