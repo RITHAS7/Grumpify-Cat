@@ -1,0 +1,39 @@
+experiment:
+  name: grumpifycat_baseline
+  seed: 42
+
+data:
+  dataset_root: data/grumpifycat
+  manifest_path: configs/dataset_splits.json
+  image_size: 128
+  batch_size: 1
+  num_workers: 0
+
+model:
+  input_channels: 3
+  output_channels: 3
+  base_channels: 64
+  num_residual_blocks: 6
+
+training:
+  epochs: 100
+  decay_start: 50
+
+  learning_rate_G: 0.0002
+  learning_rate_D: 0.0002
+
+  beta1: 0.5
+  beta2: 0.999
+
+  lambda_cycle: 10.0
+  lambda_identity: 5.0
+
+  pool_size: 50
+  mixed_precision: false
+
+logging:
+  sample_every: 1
+  checkpoint_every: 5
+
+  output_dir: outputs
+  checkpoint_dir: checkpoints
