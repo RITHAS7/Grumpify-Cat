@@ -71,6 +71,7 @@ def save_checkpoint(
             img.detach().cpu().clone()
             for img in trainer.pool_b.images
         ],
+        "scaler": trainer.scaler.state_dict(),
 
         "rng_state": get_rng_state(train_loader),
         
@@ -114,7 +115,8 @@ def load_checkpoint(checkpoint_path, model, optimizer_G, optimizer_D_A, optimize
     replay_buffer_A = checkpoint["replay_buffer_A"]
     replay_buffer_B = checkpoint["replay_buffer_B"]
     rng_state = checkpoint["rng_state"]
+    scaler_state = checkpoint["scaler"]
     config = checkpoint["config"]
     history = checkpoint["history"]
 
-    return (epoch, saved_config, history, metrics, replay_buffer_A, replay_buffer_B, rng_state)
+    return (epoch, saved_config, history, metrics, replay_buffer_A, replay_buffer_B,scaler_state, rng_state)

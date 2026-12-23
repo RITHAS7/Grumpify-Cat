@@ -126,12 +126,13 @@ def main():
         lambda_cycle=config["training"]["lambda_cycle"],
         lambda_identity=config["training"]["lambda_identity"],
         pool_size=config["training"]["pool_size"],
-        device=device
+        device=device,
+        mixed_precision=config["training"]["mixed_precision"]
     )
 
     # Resume checkpoint if requested.
     if resume_path:
-        epoch, saved_config, history, metrics, replay_buffer_A, replay_buffer_B, rng_state = load_checkpoint(
+        epoch, saved_config, history, metrics, replay_buffer_A, replay_buffer_B, scaler_state, rng_state = load_checkpoint(
             resume_path,
             model,
             optimizer_G,
@@ -153,6 +154,8 @@ def main():
             image.to(device)
             for image in replay_buffer_B
         ]
+
+        trainer.scaler.load_state_dict(scaler_state)
 
         if history:
             log_to_csv(history, metrics_path)

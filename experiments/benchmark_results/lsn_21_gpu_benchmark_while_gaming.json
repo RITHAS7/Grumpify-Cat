@@ -1,0 +1,263 @@
+{
+  "created_at_utc": "2026-12-23T08:16:19.688250+00:00",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "gpu_total_memory_mib": 8123.75,
+  "configuration": {
+    "resolutions": [
+      128,
+      256
+    ],
+    "precisions": [
+      "FP32",
+      "AMP"
+    ],
+    "batch_size": 1,
+    "base_channels": 64,
+    "residual_blocks": 6,
+    "lambda_cycle": 10.0,
+    "lambda_identity": 5.0,
+    "replay_pool_size_per_domain": 50,
+    "warmup_iterations": 50,
+    "measured_iterations": 20,
+    "amp_smoke_iterations": 5,
+    "iterations_per_epoch": 171,
+    "data_loading_included": true,
+    "optimizer": "existing Adam settings from config",
+    "same_seed_and_loader_settings_per_precision": true
+  },
+  "amp_smoke_and_checkpoint_test": {
+    "status": "ok",
+    "resolution": 128,
+    "iterations": 5,
+    "finite_losses_verified": true,
+    "amp_scaling_factor_after_smoke": 8192.0,
+    "checkpoint_saved": true,
+    "checkpoint_resumed": true,
+    "scaler_state_restored": true,
+    "replay_buffers_restored": true,
+    "finite_post_resume_iteration": true,
+    "checkpoint_location": "temporary directory (removed after verification)"
+  },
+  "results": [
+    {
+      "resolution": 128,
+      "precision": "FP32",
+      "status": "ok",
+      "warmup_iterations": 50,
+      "measured_iterations": 20,
+      "warmup_optimizer_steps": {
+        "optimizer_G": 50,
+        "optimizer_D_A": 50,
+        "optimizer_D_B": 50
+      },
+      "warmup_optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      },
+      "adam_states_initialized": {
+        "optimizer_G": true,
+        "optimizer_D_A": true,
+        "optimizer_D_B": true
+      },
+      "elapsed_seconds": 2.831252869000309,
+      "average_seconds_per_iteration": 0.14156264345001546,
+      "iterations_per_second": 7.06401050184607,
+      "peak_allocated_mib": 736.1962890625,
+      "peak_reserved_mib": 886.0,
+      "finite_losses_verified": true,
+      "data_loading_included": true,
+      "optimizer_steps_executed": {
+        "optimizer_G": 20,
+        "optimizer_D_A": 20,
+        "optimizer_D_B": 20
+      },
+      "optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      },
+      "optimizer_step_skip_measurement": "Public optimizer post-step hooks; one expected step per optimizer per iteration.",
+      "amp_scaling_factors": null,
+      "epoch_estimates_seconds": {
+        "50": 1210.3606014976322,
+        "100": 2420.7212029952643,
+        "200": 4841.442405990529
+      }
+    },
+    {
+      "resolution": 128,
+      "precision": "AMP",
+      "status": "ok",
+      "warmup_iterations": 50,
+      "measured_iterations": 20,
+      "warmup_optimizer_steps": {
+        "optimizer_G": 46,
+        "optimizer_D_A": 49,
+        "optimizer_D_B": 49
+      },
+      "warmup_optimizer_steps_skipped": {
+        "optimizer_G": 4,
+        "optimizer_D_A": 1,
+        "optimizer_D_B": 1
+      },
+      "adam_states_initialized": {
+        "optimizer_G": true,
+        "optimizer_D_A": true,
+        "optimizer_D_B": true
+      },
+      "elapsed_seconds": 2.171883449998859,
+      "average_seconds_per_iteration": 0.10859417249994294,
+      "iterations_per_second": 9.208597266124253,
+      "peak_allocated_mib": 562.89453125,
+      "peak_reserved_mib": 646.0,
+      "finite_losses_verified": true,
+      "data_loading_included": true,
+      "optimizer_steps_executed": {
+        "optimizer_G": 20,
+        "optimizer_D_A": 20,
+        "optimizer_D_B": 20
+      },
+      "optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      },
+      "optimizer_step_skip_measurement": "Public optimizer post-step hooks; one expected step per optimizer per iteration.",
+      "amp_scaling_factors": {
+        "initial": 65536.0,
+        "after_warmup": 4096.0,
+        "after_measurement": 4096.0
+      },
+      "epoch_estimates_seconds": {
+        "50": 928.480174874512,
+        "100": 1856.960349749024,
+        "200": 3713.920699498048
+      }
+    },
+    {
+      "resolution": 256,
+      "precision": "FP32",
+      "status": "ok",
+      "warmup_iterations": 50,
+      "measured_iterations": 20,
+      "warmup_optimizer_steps": {
+        "optimizer_G": 50,
+        "optimizer_D_A": 50,
+        "optimizer_D_B": 50
+      },
+      "warmup_optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      },
+      "adam_states_initialized": {
+        "optimizer_G": true,
+        "optimizer_D_A": true,
+        "optimizer_D_B": true
+      },
+      "elapsed_seconds": 18.834016732000237,
+      "average_seconds_per_iteration": 0.9417008366000118,
+      "iterations_per_second": 1.0619083695523472,
+      "peak_allocated_mib": 2290.572265625,
+      "peak_reserved_mib": 2758.0,
+      "finite_losses_verified": true,
+      "data_loading_included": true,
+      "optimizer_steps_executed": {
+        "optimizer_G": 20,
+        "optimizer_D_A": 20,
+        "optimizer_D_B": 20
+      },
+      "optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      },
+      "optimizer_step_skip_measurement": "Public optimizer post-step hooks; one expected step per optimizer per iteration.",
+      "amp_scaling_factors": null,
+      "epoch_estimates_seconds": {
+        "50": 8051.542152930101,
+        "100": 16103.084305860202,
+        "200": 32206.168611720404
+      }
+    },
+    {
+      "resolution": 256,
+      "precision": "AMP",
+      "status": "ok",
+      "warmup_iterations": 50,
+      "measured_iterations": 20,
+      "warmup_optimizer_steps": {
+        "optimizer_G": 47,
+        "optimizer_D_A": 48,
+        "optimizer_D_B": 48
+      },
+      "warmup_optimizer_steps_skipped": {
+        "optimizer_G": 3,
+        "optimizer_D_A": 2,
+        "optimizer_D_B": 2
+      },
+      "adam_states_initialized": {
+        "optimizer_G": true,
+        "optimizer_D_A": true,
+        "optimizer_D_B": true
+      },
+      "elapsed_seconds": 4.380841726999279,
+      "average_seconds_per_iteration": 0.21904208634996394,
+      "iterations_per_second": 4.565332702329625,
+      "peak_allocated_mib": 1244.9287109375,
+      "peak_reserved_mib": 1368.0,
+      "finite_losses_verified": true,
+      "data_loading_included": true,
+      "optimizer_steps_executed": {
+        "optimizer_G": 20,
+        "optimizer_D_A": 20,
+        "optimizer_D_B": 20
+      },
+      "optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      },
+      "optimizer_step_skip_measurement": "Public optimizer post-step hooks; one expected step per optimizer per iteration.",
+      "amp_scaling_factors": {
+        "initial": 65536.0,
+        "after_warmup": 8192.0,
+        "after_measurement": 8192.0
+      },
+      "epoch_estimates_seconds": {
+        "50": 1872.8098382921917,
+        "100": 3745.6196765843833,
+        "200": 7491.239353168767
+      }
+    }
+  ],
+  "amp_vs_fp32": {
+    "128": {
+      "status": "ok",
+      "amp_speedup": 1.3035933714591346,
+      "allocated_memory_savings_mib": 173.3017578125,
+      "allocated_memory_savings_percent": 23.540156394049333,
+      "reserved_memory_savings_mib": 240.0,
+      "reserved_memory_savings_percent": 27.08803611738149,
+      "amp_optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      }
+    },
+    "256": {
+      "status": "ok",
+      "amp_speedup": 4.2991776251412,
+      "allocated_memory_savings_mib": 1045.6435546875,
+      "allocated_memory_savings_percent": 45.64988279914357,
+      "reserved_memory_savings_mib": 1390.0,
+      "reserved_memory_savings_percent": 50.39883973894126,
+      "amp_optimizer_steps_skipped": {
+        "optimizer_G": 0,
+        "optimizer_D_A": 0,
+        "optimizer_D_B": 0
+      }
+    }
+  }
+}

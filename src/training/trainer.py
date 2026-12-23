@@ -18,7 +18,8 @@ class CycleGANTrainer:
         device,
         lambda_cycle=10.0,
         lambda_identity=5.0,
-        pool_size=50
+        pool_size=50,
+        mixed_precision=False
     ):
         # Store arguments.
         self.model = model
@@ -28,7 +29,15 @@ class CycleGANTrainer:
         self.device = device
         self.lambda_cycle = lambda_cycle
         self.lambda_identity = lambda_identity
-        
+        self.mixed_precision = (
+            mixed_precision
+            and torch.device(device).type == "cuda"
+        )
+
+        self.scaler = torch.amp.GradScaler(
+            "cuda",
+            enabled=self.mixed_precision
+        )
 
         # Create two replay buffers.
         self.pool_a = ImagePool(pool_size)
@@ -43,20 +52,25 @@ class CycleGANTrainer:
 
         self.optimizer_G.zero_grad(set_to_none=True)
 
-        results = compute_generator_losses(
-            self.model.G_AB,
-            self.model.G_BA,
-            self.model.D_A,
-            self.model.D_B,
-            real_a,
-            real_b,
-            lambda_cycle=self.lambda_cycle,
-            lambda_identity=self.lambda_identity
-        )
+        with torch.autocast(
+            device_type=torch.device(self.device).type,
+            dtype=torch.float16,
+            enabled=self.mixed_precision
+        ):
+            results = compute_generator_losses(
+                self.model.G_AB,
+                self.model.G_BA,
+                self.model.D_A,
+                self.model.D_B,
+                real_a,
+                real_b,
+                self.lambda_cycle,
+                self.lambda_identity
+            )
 
-        results["loss_G"].backward()
+        self.scaler.scale(results["loss_G"]).backward()
 
-        self.optimizer_G.step()
+        self.scaler.step(self.optimizer_G)
 
         fake_a = self.pool_a.query(
             results["fake_a"].detach()
@@ -71,23 +85,43 @@ class CycleGANTrainer:
 
         self.optimizer_D_A.zero_grad(set_to_none=True)
 
-        d_a_real = self.model.D_A(real_a)
+        with torch.autocast(
+            device_type=torch.device(self.device).type,
+            dtype=torch.float16,
+            enabled=self.mixed_precision
+        ):
+            d_a_real = self.model.D_A(real_a)
+            d_a_fake = self.model.D_A(fake_a)
 
-        d_a_fake = self.model.D_A(fake_a)
+            loss_D_A = discriminator_lsgan_loss(
+                d_a_real,
+                d_a_fake
+            )
 
-        loss_D_A = discriminator_lsgan_loss(d_a_real, d_a_fake)
-        loss_D_A.backward()
-        self.optimizer_D_A.step()
+        self.scaler.scale(loss_D_A).backward()
+
+        self.scaler.step(self.optimizer_D_A)
 
         self.optimizer_D_B.zero_grad(set_to_none=True)
-        
-        d_b_real = self.model.D_B(real_b)
-        
-        d_b_fake = self.model.D_B(fake_b)
-        
-        loss_D_B = discriminator_lsgan_loss(d_b_real, d_b_fake)
-        loss_D_B.backward()
-        self.optimizer_D_B.step()
+
+        with torch.autocast(
+            device_type=torch.device(self.device).type,
+            dtype=torch.float16,
+            enabled=self.mixed_precision
+        ):
+            d_b_real = self.model.D_B(real_b)
+            d_b_fake = self.model.D_B(fake_b)
+
+            loss_D_B = discriminator_lsgan_loss(
+                d_b_real,
+                d_b_fake
+            )
+
+        self.scaler.scale(loss_D_B).backward()
+
+        self.scaler.step(self.optimizer_D_B)
+
+        self.scaler.update()
 
         self.metrics = {
             key: value.detach().item()
