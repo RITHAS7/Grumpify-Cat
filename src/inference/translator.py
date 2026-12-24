@@ -58,7 +58,15 @@ class CycleGANTranslator:
         self.G_AB.to(self.device).eval()
         self.G_BA.to(self.device).eval()
 
-        
+    def _preprocess(self, image):
+        return self.transform(image.convert("RGB")).unsqueeze(0)
+
+    def _postprocess(self, tensor):
+        array = tensor_to_image(tensor.squeeze(0))
+        array = np.round(array * 255).astype(np.uint8)
+
+        return Image.fromarray(array)
+       
     @torch.inference_mode()
     def translate_tensor(self, image, direction):
         image = image.to(self.device)
@@ -72,24 +80,6 @@ class CycleGANTranslator:
 
         return generated
 
-    def translate_image(self, image, direction):
-        tensor_image = self.transform(
-            image.convert("RGB")
-        ).unsqueeze(0)
-
-        translated_tensor = self.translate_tensor(
-            tensor_image, direction
-        )
-
-        translated_image = tensor_to_image(
-            translated_tensor.squeeze(0)
-        )
-
-        translated_image = np.round(
-            translated_image * 255
-        ).astype(np.uint8)
-
-        return Image.fromarray(translated_image)
 
     @torch.inference_mode()
     def reconstruct_tensor(self, image, domain):
@@ -112,3 +102,30 @@ class CycleGANTranslator:
             raise ValueError("Invalid domain. Use 'A' or 'B'.")
 
         return identity
+
+    def translate_image(self, image, direction):
+        tensor_image = self._preprocess(image)
+    
+        translated_tensor = self.translate_tensor(
+            tensor_image, direction
+        )
+    
+        return self._postprocess(translated_tensor)
+
+    def reconstruct_image(self, image, domain):
+        tensor_image = self._preprocess(image)
+        
+        reconstructed_tensor = self.reconstruct_tensor(
+            tensor_image, domain
+        )
+        
+        return self._postprocess(reconstructed_tensor)
+
+    def identity_image(self, image, domain):
+        tensor_image = self._preprocess(image)
+        
+        identity_image = self.identity_tensor(
+            tensor_image, domain
+        )
+        
+        return self._postprocess(identity_image)
