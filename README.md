@@ -1,15 +1,51 @@
 # Grumpify Cat
 
-A local image translator trained on unpaired photographs of Russian Blue and Grumpy Cat faces. It learns fur colour, eye colour and facial markings from the two collections. The cat’s pose often survives the translation, while expression changes are less reliable.
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![CycleGAN](https://img.shields.io/badge/Architecture-CycleGAN-purple)
+![Modal](https://img.shields.io/badge/Deployed_on-Modal-32CD32)
+[![Release](https://img.shields.io/github/v/release/RITHAS7/Grumpify-Cat)](https://github.com/RITHAS7/Grumpify-Cat/releases/latest)
 
-| Direction | Input | Experiment 05 output |
+[**Try the live demo ↗**](https://rithasmnr7--grumpify-cat-web.us-east.modal.run/) · [Test results](docs/final_evaluation.md) · [Five experiments](docs/experiments.md)
+
+Can a model learn to give a Russian Blue the dark mask and pale muzzle of Grumpy Cat without ever seeing a matched pair? I trained a CycleGAN from scratch on 241 unpaired cat portraits and deployed both translation directions with FastAPI on Modal.
+
+Upload a cat photo, crop around the face, and compare the result using the slider. The browser sends the crop to the server for inference. The demo can take a moment to wake up after inactivity.
+
+## Application Preview
+
+<p align="center">
+  <a href="https://rithasmnr7--grumpify-cat-web.us-east.modal.run/">
+    <img src="docs/website-demo.png" alt="Grumpify Cat Web Application" width="100%">
+  </a>
+</p>
+
+## Translation Examples
+
+| Direction | Input | Generated output |
 |---|---|---|
 | Russian Blue → Grumpy Cat | ![Russian Blue kitten](docs/examples/blue-original.png) | ![Kitten with dark markings around the eyes and a white muzzle](docs/examples/blue-translated.png) |
 | Grumpy Cat → Russian Blue | ![Grumpy Cat outdoors](docs/examples/grumpy-original.png) | ![Grey cat with green eyes](docs/examples/grumpy-translated.png) |
 
 [Experiment log](docs/experiments.md) · [Model selection](docs/evaluation.md) · [Test results and failures](docs/final_evaluation.md)
 
-## Run the demo
+## What I learned
+
+This project began with implementing neural networks, backpropagation, gradient descent, Adam and convolution operations from scratch using NumPy before transitioning to PyTorch for the complete CycleGAN implementation.
+
+[Explore my learning journey →](Learnings.md)
+
+The generators changed fur colour and facial markings more consistently than expression. In one test, a translation lost detail in both eyes even though its round-trip SSIM reached 0.863. [See the input, translation and reconstruction](docs/final_evaluation.md#visual-audit).
+
+After five experiments, I chose nine residual blocks and a 200-epoch schedule. On the same 32 test images, this model improved average cycle and identity MAE, PSNR and SSIM over the six-block baseline in both directions. Those measurements describe preservation. I also inspected the translations directly.
+
+## Run locally
+
+```bash
+git clone https://github.com/RITHAS7/Grumpify-Cat.git
+cd Grumpify-Cat
+```
 
 The project uses Python, PyTorch, torchvision, FastAPI and a vanilla JavaScript frontend. The following commands run in the VS Code WSL terminal from the repository root. For a fresh environment with a compatible PyTorch installation available through pip, run:
 
@@ -19,7 +55,23 @@ source .venv/bin/activate
 python -m pip install torch torchvision numpy Pillow fastapi uvicorn python-multipart
 ```
 
-If the project already has a working virtual environment, activate it and keep its CUDA setup. Place the exported generators at `artifacts/grumpifycat_256.pth`. The dataset and training checkpoints are unnecessary for inference. The model file is required and must be supplied separately if absent from the checkout.
+If the project already has a working virtual environment, activate it and keep its CUDA setup. The dataset and training checkpoints are unnecessary for inference. The model file is required.
+
+### Download trained weights
+
+Place the downloaded file at `artifacts/grumpifycat_256.pth`.
+
+[Download trained generators](https://github.com/RITHAS7/Grumpify-Cat/releases/download/v1.0.0/grumpifycat_256.pth)
+
+Alternatively, download directly from the terminal:
+
+```bash
+mkdir -p artifacts
+curl -fL https://github.com/RITHAS7/Grumpify-Cat/releases/download/v1.0.0/grumpifycat_256.pth \
+    -o artifacts/grumpifycat_256.pth
+```
+
+### Start the application
 
 ```bash
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -86,6 +138,10 @@ Reserve test evaluation for the selected model. Verify both translation directio
 | Grumpy Cat | 22 | 0.0444 | 24.80 | 0.8289 | 0.9025 |
 
 These scores describe reconstruction and identity preservation. One translation lost both eyes despite a cycle SSIM of 0.863. The [visual audit](docs/final_evaluation.md) shows the input, intermediate output and reconstruction together.
+
+## Deployment
+
+The same FastAPI service serves the HTML, CSS, JavaScript and inference routes. The Modal deployment requests one CPU core and 2 GiB of memory, with a single container that can scale to zero. In a local WSL benchmark, the CPU-only build peaked at 723 MiB of server RSS and took 0.81 seconds for the median warm request. Hosted latency varies with startup and hardware.
 
 ## Project layout
 
