@@ -34,3 +34,6 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+
+.venv-cpu/
+render_benchmark*.json

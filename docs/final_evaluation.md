@@ -1,283 +1,60 @@
-# Final Grumpify Cat CycleGAN Evaluation
+# Experiment 05 · Test report
 
-## Scope and interpretation
+[Validation decision](evaluation.md) · [Per-image test data](metrics/exp05_test.csv) · [Summary JSON](metrics/exp05_summary.json) · [Baseline data](metrics/baseline_test.csv)
 
-This report summarizes the final baseline CycleGAN evaluation using the
-repository's recorded split manifest, baseline configuration, validation
-comparison CSV, test metrics CSV, test summary JSON, and experiment
-documentation. The metrics in this report measure reconstruction fidelity:
+**The selected model retained the source image well enough to reconstruct many portraits, but it sometimes damaged the eyes in the intermediate translation.** The reverse generator could recover detail even when the visible translation was poor.
 
-- **Cycle MAE/PSNR/SSIM** compare an original image with its round-trip
-  reconstruction.
-- **Identity MAE/PSNR/SSIM** compare an original image with the output from a
-  generator applied to an image from the target domain.
+The archive contains 10 Russian Blue and 22 Grumpy Cat test images, each with an original, translation, reconstruction and identity output. All 128 files decoded at 256 × 256. The 32 unique source filenames match the saved test manifest and do not overlap validation filenames. All 192 metric entries are finite. The reported means and sample standard deviations agree with the per-image CSV within rounding.
 
-These metrics do not directly measure whether a translated image is a realistic
-cat in the target domain.
+## Preservation on unseen inputs
 
-## Final model architecture
+Each row compares the earlier six-block baseline and Experiment 05 on matching test filenames. The validation column uses different images. The final column counts test images on which Experiment 05 improved over the baseline.
 
-The final selected model is
-`grumpifycat_256_baseline`. Its architecture consists of:
+### Russian Blue
 
-- Two ResNet generators, `G_AB` and `G_BA`.
-- Three RGB input/output channels and a base width of 64 channels.
-- Two downsampling convolutions, six residual blocks, two transposed
-  convolution upsampling stages, instance normalization, ReLU activations, and
-  reflection padding.
-- A Tanh output activation.
-- Two 3-channel PatchGAN discriminators, `D_A` and `D_B`, with a 64-channel
-  base width and LeakyReLU activations.
+| Metric | 05 validation | 01 test | 05 test ± SD | Improved |
+|---|---:|---:|---:|---:|
+| Cycle MAE ↓ | 0.0683 | 0.0812 | 0.0714 ± 0.0248 | 5/10 |
+| Cycle PSNR (dB) ↑ | 22.51 | 20.68 | 21.62 ± 2.90 | 6/10 |
+| Cycle SSIM ↑ | 0.8156 | 0.7978 | 0.8091 ± 0.0443 | 7/10 |
+| Identity MAE ↓ | 0.0769 | 0.0720 | 0.0655 ± 0.0217 | 7/10 |
+| Identity PSNR (dB) ↑ | 22.66 | 22.07 | 22.67 ± 3.13 | 6/10 |
+| Identity SSIM ↑ | 0.8788 | 0.8687 | 0.8848 ± 0.0338 | 8/10 |
 
-The implementation is recorded in
-[`src/models/generator.py`](../src/models/generator.py),
-[`src/models/discriminator.py`](../src/models/discriminator.py), and
-[`src/models/cyclegan.py`](../src/models/cyclegan.py).
+### Grumpy Cat
 
-## Final hyperparameters
+| Metric | 05 validation | 01 test | 05 test ± SD | Improved |
+|---|---:|---:|---:|---:|
+| Cycle MAE ↓ | 0.0441 | 0.0479 | 0.0444 ± 0.0176 | 16/22 |
+| Cycle PSNR (dB) ↑ | 24.93 | 24.32 | 24.80 ± 2.50 | 16/22 |
+| Cycle SSIM ↑ | 0.8395 | 0.8156 | 0.8289 ± 0.0561 | 18/22 |
+| Identity MAE ↓ | 0.0314 | 0.0410 | 0.0351 ± 0.0197 | 20/22 |
+| Identity PSNR (dB) ↑ | 28.21 | 26.10 | 27.60 ± 3.54 | 21/22 |
+| Identity SSIM ↑ | 0.9165 | 0.8710 | 0.9025 ± 0.0501 | 22/22 |
 
-The baseline configuration is
-[`configs/grumpifycat_baseline.yaml`](../configs/grumpifycat_baseline.yaml).
+Cycle SSIM fell by 0.0065 on A and 0.0106 on B from validation to test. A cycle PSNR fell by 0.89 dB. These modest differences are consistent with similar reconstruction on these two splits. The small samples and single training run per configuration limit broader claims.
 
-| Setting | Value |
-|---|---:|
-| Experiment name | `grumpifycat_256_baseline` |
-| Random seed | 42 |
-| Input resolution | 256 x 256 |
-| Batch size | 1 |
-| Data-loader workers | 0 |
-| Generator/discriminator input channels | 3 / 3 |
-| Residual blocks per generator | 6 |
-| Generator/discriminator base channels | 64 |
-| Epochs | 100 |
-| Learning rate decay start | Epoch 50 |
-| Generator learning rate | 0.0002 |
-| Discriminator learning rates | 0.0002 each |
-| Adam beta values | `(0.5, 0.999)` |
-| Cycle loss weight | 10.0 |
-| Identity loss weight | 5.0 |
-| Replay pool size | 50 images per domain |
-| Precision | AMP/mixed precision |
-| Validation sample interval | 5 epochs |
-| Checkpoint interval | 5 epochs |
+The final model improved all 12 means over the baseline. For A, mean cycle MAE fell by about 12%, yet only five of ten images improved. The size of individual improvements matters as much as the count. The baseline test was inspected earlier, so this is a descriptive comparison on an already viewed benchmark.
 
-The run produced 17,100 training iterations. The final/logged epoch-100
-generator loss was `3.3631379869`; the combined logged cycle losses were
-`0.0765813222` and `0.0882285354`, and the combined logged identity losses
-were `0.0602071156` and `0.0727189825`. These are training objective values,
-not the separate validation or test reconstruction metrics below.
+## Visual audit
 
-## Dataset splits
+Read each row left to right. The last image uses a second generator to reverse the translation. These examples were chosen to illustrate specific behaviours. They do not estimate how often each failure occurs.
 
-The split manifest is
-[`configs/dataset_splits.json`](../configs/dataset_splits.json), with seed 42.
-The manifest records the following domain sizes:
+| Source | Translation | Reconstruction |
+|---|---|---|
+| ![Input](examples/blue-original.png) | ![Translation](examples/blue-translated.png) | ![Round trip](examples/blue-reconstructed.png) |
+| A2B · `Russian_Blue_175` | Dark mask and pale muzzle. The mouth remains slightly open. | Cycle SSIM 0.843 |
+| ![Input](examples/grumpy-original.png) | ![Translation](examples/grumpy-translated.png) | ![Round trip](examples/grumpy-reconstructed.png) |
+| B2A · `C-Spsk5UwAAOzAK` | Grey fur and green eyes with the frontal pose retained. | Cycle SSIM 0.853 |
+| ![Input](examples/pose-original.png) | ![Translation](examples/pose-translated.png) | ![Round trip](examples/pose-reconstructed.png) |
+| A2B · `Russian_Blue_179` | The lowered head remains visible, though the fur becomes warmer. | Cycle SSIM 0.831 |
+| ![Input](examples/spill-original.png) | ![Translation](examples/spill-translated.png) | ![Round trip](examples/spill-reconstructed.png) |
+| A2B · `Russian_Blue_143` | Green colour spills below the chin. | Cycle SSIM 0.778 |
+| ![Input](examples/eye-original.png) | ![Translation](examples/eye-translated.png) | ![Round trip](examples/eye-reconstructed.png) |
+| A2B · `Russian_Blue_61` | One eye becomes almost entirely white. | Cycle SSIM 0.769 |
+| ![Input](examples/mask-original.png) | ![Translation](examples/mask-translated.png) | ![Round trip](examples/mask-reconstructed.png) |
+| B2A · `31184253_167454073` | Both eyes lose definition despite the high round-trip score. | Cycle SSIM 0.863 |
 
-| Split | Domain A | Domain B | Total |
-|---|---:|---:|---:|
-| Train | 70 | 171 | 241 |
-| Validation | 8 | 21 | 29 |
-| Test | 10 | 22 | 32 |
+The last example is a useful counterexample to using cycle SSIM as a translation score. It measures the third image against the first. A user downloading the second image still sees the eye failure.
 
-The validation set was used for model and hyperparameter comparison. The test
-set was evaluated only after the baseline selection was fixed and held out from
-training and selection decisions.
-
-## Baseline model selection
-
-The baseline was selected as the final reference rather than because a
-recorded validation test proved it superior on every metric:
-
-1. It is the reference configuration and is explicitly identified as the
-   baseline in the three-run experiment log.
-2. It uses the original, balanced loss weights (`lambda_cycle=10.0`,
-   `lambda_identity=5.0`) and serves as the comparison point for both variants.
-3. The lower-identity experiment (`2.5`) and lower-cycle experiment (`5.0`)
-   have mixed validation reconstruction results and do not establish a
-   clear, repeatable quality advantage.
-4. Neither variant showed convincingly superior expression transformation in
-   the recorded visual comparisons.
-5. The baseline run had the complete epoch checkpoint sequence and evaluation
-   artifacts needed for final reporting.
-
-The epoch-100 training losses favored neither variant sufficiently to establish
-translation quality. Baseline selection therefore should be understood as a
-fixed final reference choice, not a claim that the variant experiments were
-definitively outperformed.
-
-## Held-out test metrics
-
-The final held-out test metrics are recorded in
-[`outputs/evaluation/test/grumpifycat_256_baseline/latest/summary.json`](../outputs/evaluation/test/grumpifycat_256_baseline/latest/summary.json)
-and [`metrics.csv`](../outputs/evaluation/test/grumpifycat_256_baseline/latest/metrics.csv).
-All six metrics are reported separately for each domain.
-
-### Domain A: 10 test images
-
-| Metric | Mean | Standard deviation |
-|---|---:|---:|
-| Cycle MAE | 0.081175283 | 0.027946267 |
-| Cycle PSNR | 20.683519363 dB | 2.730420828 dB |
-| Cycle SSIM | 0.797815561 | 0.064278759 |
-| Identity MAE | 0.072030559 | 0.024097804 |
-| Identity PSNR | 22.071834564 dB | 3.662595987 dB |
-| Identity SSIM | 0.868652999 | 0.041010723 |
-
-### Domain B: 22 test images
-
-| Metric | Mean | Standard deviation |
-|---|---:|---:|
-| Cycle MAE | 0.047899369 | 0.019021709 |
-| Cycle PSNR | 24.316358566 dB | 2.580965281 dB |
-| Cycle SSIM | 0.815623283 | 0.065852486 |
-| Identity MAE | 0.041005995 | 0.023855973 |
-| Identity PSNR | 26.102821350 dB | 3.640622854 dB |
-| Identity SSIM | 0.871018589 | 0.062562793 |
-
-## Baseline validation vs test comparison
-
-The baseline validation aggregates come from
-[`outputs/evaluation/comparisons/validation/all_metrics.csv`](../outputs/evaluation/comparisons/validation/all_metrics.csv).
-Counts and means/stdev were computed over eight Domain A validation images and
-21 Domain B validation images.
-
-| Domain | Metric | Validation mean | Test mean | Difference, test - validation |
-|---|---|---:|---:|---:|
-| A | Cycle MAE | 0.079439198 | 0.081175283 | +0.001736084 |
-| A | Cycle PSNR | 21.441500000 dB | 20.683519363 dB | -0.757980637 dB |
-| A | Cycle SSIM | 0.801891016 | 0.797815561 | -0.004075455 |
-| A | Identity MAE | 0.085204423 | 0.072030559 | -0.013173864 |
-| A | Identity PSNR | 21.544738250 dB | 22.071834564 dB | +0.527096314 dB |
-| A | Identity SSIM | 0.865139056 | 0.868652999 | +0.003513943 |
-| B | Cycle MAE | 0.048012866 | 0.047899369 | -0.000113497 |
-| B | Cycle PSNR | 24.352356857 dB | 24.316358566 dB | -0.035998291 dB |
-| B | Cycle SSIM | 0.824681962 | 0.815623283 | -0.009058679 |
-| B | Identity MAE | 0.037443660 | 0.041005995 | +0.003562335 |
-| B | Identity PSNR | 26.747400048 dB | 26.102821350 dB | -0.644578698 dB |
-| B | Identity SSIM | 0.887228873 | 0.871018589 | -0.016210285 |
-
-The largest observed test/validation shift is not consistent across every
-metric: Domain A's cycle reconstruction mean was slightly worse on test, while
-Domain A's identity metrics improved. Domain B remained close on cycle MAE,
-PSNR, and SSIM but declined modestly on identity PSNR and SSIM and increased
-slightly on identity MAE. Because the splits are small, these differences
-should not be interpreted as statistically definitive generalization gains or
-losses.
-
-## Qualitative strengths
-
-Recorded validation comparisons show several consistent strengths:
-
-- The model changes the major visual appearance cues in both translation
-  directions, including fur coloration, facial markings, and eye/nose color.
-- Identity outputs closely preserve their source images in many examples,
-  particularly in shape and pose.
-- Reconstruction outputs retain recognizable source-cat structure, although
-  some color and texture are altered.
-- The baseline and variants both show broad target-style transfer rather than
-  merely returning the input unchanged.
-
-Visual comparison grids are available under
-[`outputs/evaluation/comparisons/validation/`](../outputs/evaluation/comparisons/validation/)
-and the baseline epoch-100 validation grid is in
-[`outputs/grumpifycat_256_baseline/validation_samples/epoch_100.png`](../outputs/grumpifycat_256_baseline/validation_samples/epoch_100.png).
-
-## Qualitative failure cases
-
-The recorded comparisons reveal the following failures and limitations:
-
-- **Incomplete expression transformation:** none of the three configurations
-  convincingly turns one facial expression into the other on the monitored
-  validation pair. Most of the learned change is appearance-related.
-- **Hallucinated markings:** translated images may gain or rearrange white
-  facial patches and dark fur regions that do not correspond to source
-  geometry.
-- **Geometric preservation rather than transformation:** the cats largely keep
-  their original pose, face shape, and feature positions while changing color
-  and local textures.
-- **Artifacts and texture instability:** some outputs contain oversaturated
-  areas, patchy coloration, uneven fur, or inconsistent eye/nose appearance,
-  especially in difficult poses and backgrounds.
-- **Loss of source-specific detail:** in several examples, identity or
-  reconstruction is visually less faithful around whiskers, eyes, fur borders,
-  or occluded regions.
-- **No clear variant winner:** reducing the identity or cycle weight changes
-  the output balance and artifacts, but no variant demonstrates a definitive
-  qualitative improvement over the baseline.
-
-## Limitations of MAE, PSNR, and SSIM
-
-MAE, PSNR, and SSIM are useful for quantifying pixel-level and structural
-differences, but they have important limitations for unpaired image
-translation:
-
-- **No paired target ground truth exists.** The cycle and identity metrics do
-  not compare a translation with the ideal translated image of the same cat.
-- **Cycle consistency rewards reconstruction, not realism.** A model can
-  perfectly reconstruct or preserve the source while producing a poor or
-  implausible target-domain image.
-- **Identity consistency favors source/content preservation.** Identity MAE
-  and SSIM can reward outputs that are close to the input, even when the
-  target-domain appearance is not sufficiently transformed.
-- **Pixel metrics ignore semantics.** MAE and PSNR are sensitive to small
-  shifts and do not directly reward correctly changed markings or expression.
-- **SSIM is better at structural similarity but still can miss realism,
-  plausibility, or per-domain style.** A translated cat can have high SSIM
-  while remaining visually wrong or exhibiting severe artifacts.
-- **Small splits create unstable rankings.** Individual difficult images have
-  a large effect on means and standard deviations.
-
-## Limitations of facial expression transformation
-
-The available model and data are not a reliable facial-expression system:
-
-- Training is unpaired and does not provide explicit expression-paired
-  supervision.
-- Cycle consistency and identity losses encourage preservation, while the
-  PatchGAN discriminator is primarily driven by local texture and domain
-  plausibility.
-- The dataset is too small and heterogeneous to robustly define fine-grained
-  expressions or disentangle expression from breed, pose, fur, lighting, and
-  background.
-- A local PatchGAN may learn global color and markings but lacks a strong
-  objective for coordinated facial-muscle motion.
-- Expression labels, aligned expression pairs, landmarks, and human ratings
-  are not present in the recorded evaluation outputs.
-
-Accordingly, this project demonstrates appearance translation more strongly
-than expression transformation.
-
-## Final conclusions
-
-The final baseline CycleGAN completed 100 epochs at 256 x 256 resolution and
-was evaluated on held-out Domain A and Domain B test sets. It preserves
-recognizable cat structure and applies substantial target-domain appearance
-changes in both directions. Reconstruction and identity metrics show moderate
-pixel-level fidelity, with generally better results for Domain B than Domain A.
-
-The test metrics should be interpreted as reconstruction/consistency measures,
-not as proof of translation realism or expression correctness. The baseline
-does not convincingly transform facial expression and should not be presented
-as a high-fidelity expression-editing model.
-
-## Potential future improvements
-
-- Add explicit human or automated visual-quality ratings for translation
-  realism, source preservation, and expression change.
-- Evaluate with perceptual or learned realism metrics, such as FID or KID,
-  while keeping suitable domain sizes and reporting uncertainty.
-- Add a held-out paired facial-expression set or expression annotations for
-  direct supervised evaluation.
-- Increase and balance dataset coverage across poses, breeds, expressions,
-  lighting, occlusions, and backgrounds.
-- Experiment with stronger global/context discriminators or a hierarchical
-  discriminator that complements PatchGAN.
-- Use facial landmarks or a lightweight expression-aware auxiliary loss.
-- Consider attention or semantic masks for eyes, muzzle, and mouth so
-  expression changes are spatially targeted.
-- Compare checkpoints using a fixed, predeclared validation rubric instead of
-  training loss or a small set of image grids alone.
-- Run multiple seeds and report confidence intervals for metrics and visual
-  preference ratings.
-- Retain test-set isolation: fix all architecture, checkpoint, and
-  hyperparameters before the final test evaluation.
+For a demo, start with a centered face in even light. Show one failure alongside a strong result. Describe the output as appearance translation. Facial geometry and expression changes remain inconsistent.

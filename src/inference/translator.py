@@ -12,13 +12,14 @@ class CycleGANTranslator:
     def __init__(
         self,
         checkpoint_path,
-        device=None
+        device=None,
+        exported=False
     ):
         self.device = device if device is not None else torch.device("cuda" if torch.cuda.is_available() else "cpu")
         checkpoint = torch.load(
             checkpoint_path,
             map_location="cpu",
-            weights_only=False
+            weights_only=exported
         )
 
         self.image_size = checkpoint["config"]["data"]["image_size"]
@@ -38,22 +39,23 @@ class CycleGANTranslator:
             num_residual_blocks=checkpoint["config"]["model"]["num_residual_blocks"]
         )
 
-        model_state = checkpoint["model"]
+        state_dict = checkpoint["model"]
 
-        state_G_AB = {
+        weights_ab = {
             key.removeprefix("G_AB."): value
-            for key, value in model_state.items()
+            for key, value in state_dict.items()
             if key.startswith("G_AB.")
         }
 
-        state_G_BA = {
+        weights_ba = {
             key.removeprefix("G_BA."): value
-            for key, value in model_state.items()
+            for key, value in state_dict.items()
             if key.startswith("G_BA.")
         }
 
-        self.G_AB.load_state_dict(state_G_AB)
-        self.G_BA.load_state_dict(state_G_BA)
+        self.G_AB.load_state_dict(weights_ab)
+
+        self.G_BA.load_state_dict(weights_ba)
 
         self.G_AB.to(self.device).eval()
         self.G_BA.to(self.device).eval()

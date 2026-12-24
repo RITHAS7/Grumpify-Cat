@@ -1,0 +1,6 @@
+experiment,folder
+Baseline,outputs/evaluation/validation/grumpifycat_256_baseline/latest
+Identity 2.5,outputs/evaluation/validation/grumpifycat_256_baseline_identity_2_5/latest
+Cycle 5,outputs/evaluation/validation/grumpifycat_256_baseline_cycle_5/latest
+9 blocks / 100 ep,outputs/evaluation/validation/grumpifycat_256_baseline_resnet_9/latest
+9 blocks / 200 ep,outputs/evaluation/validation/grumpifycat_256_baseline_resnet_9_extended/latest

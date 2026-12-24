@@ -1,0 +1,80 @@
+{
+    "A": {
+        "num_images": 10,
+        "cycle_mae": {
+            "mean": 0.07136501371860504,
+            "std": 0.02475024200975895,
+            "count": 10,
+            "nonfinite_count": 0
+        },
+        "cycle_psnr": {
+            "mean": 21.620338439941406,
+            "std": 2.9048900604248047,
+            "count": 10,
+            "nonfinite_count": 0
+        },
+        "cycle_ssim": {
+            "mean": 0.809113621711731,
+            "std": 0.04432706534862518,
+            "count": 10,
+            "nonfinite_count": 0
+        },
+        "identity_mae": {
+            "mean": 0.06554783880710602,
+            "std": 0.021724240854382515,
+            "count": 10,
+            "nonfinite_count": 0
+        },
+        "identity_psnr": {
+            "mean": 22.669464111328125,
+            "std": 3.132795572280884,
+            "count": 10,
+            "nonfinite_count": 0
+        },
+        "identity_ssim": {
+            "mean": 0.8847956657409668,
+            "std": 0.0337630957365036,
+            "count": 10,
+            "nonfinite_count": 0
+        }
+    },
+    "B": {
+        "num_images": 22,
+        "cycle_mae": {
+            "mean": 0.0443669892847538,
+            "std": 0.01760418899357319,
+            "count": 22,
+            "nonfinite_count": 0
+        },
+        "cycle_psnr": {
+            "mean": 24.800487518310547,
+            "std": 2.5034942626953125,
+            "count": 22,
+            "nonfinite_count": 0
+        },
+        "cycle_ssim": {
+            "mean": 0.8289438486099243,
+            "std": 0.056120626628398895,
+            "count": 22,
+            "nonfinite_count": 0
+        },
+        "identity_mae": {
+            "mean": 0.03505286946892738,
+            "std": 0.019650373607873917,
+            "count": 22,
+            "nonfinite_count": 0
+        },
+        "identity_psnr": {
+            "mean": 27.598756790161133,
+            "std": 3.5377156734466553,
+            "count": 22,
+            "nonfinite_count": 0
+        },
+        "identity_ssim": {
+            "mean": 0.9025442004203796,
+            "std": 0.05011051893234253,
+            "count": 22,
+            "nonfinite_count": 0
+        }
+    }
+}
