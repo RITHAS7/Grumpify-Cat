@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201914">
+  <title>Grumpify Cat</title>
+  <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=tv2">
+  <script src="/script.js?v=tv2" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><img src="/favicon.svg" width="46" height="46" alt=""><span>CycleGAN</span></div>
+    <h1>Grumpify <em>Cat</em></h1>
+    <div id="health" class="status" role="status">
+      <i aria-hidden="true"></i><span id="health-text">Connecting…</span>
+      <button class="text-button" id="retry-health" type="button" hidden>Retry</button>
+    </div>
+  </header>
+
+  <main class="studio" data-examples="true">
+    <aside class="controls" aria-labelledby="settings-title">
+      <div class="control-title">
+        <h2 id="settings-title">Image &amp; settings</h2>
+        <button class="text-button" type="button" id="clear" hidden>Clear</button>
+      </div>
+      <div id="dropzone" class="dropzone">
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button id="choose-file" type="button" aria-describedby="upload-hint">
+          <svg class="upload-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+          <strong>Choose a photo</strong>
+          <span id="drop-hint">or drag and drop here</span>
+          <small id="upload-hint">JPG, PNG or WebP · up to 10 MiB</small>
+        </button>
+        <div id="file-info" hidden>
+          <img id="thumb" alt="" width="46" height="46">
+          <div class="file-detail"><strong id="file-name"></strong><span id="crop-size"></span></div>
+          <button type="button" id="recrop" class="text-button">Recrop</button>
+        </div>
+      </div>
+
+      <fieldset class="directions">
+        <legend>Translation direction</legend>
+        <label class="direction-card">
+          <input type="radio" name="direction" value="A2B" checked>
+          <span><strong>Grumpify</strong><small>Russian Blue → Grumpy Cat</small></span>
+        </label>
+        <label class="direction-card">
+          <input type="radio" name="direction" value="B2A">
+          <span><strong>De-grumpify</strong><small>Grumpy Cat → Russian Blue</small></span>
+        </label>
+      </fieldset>
+      <button id="generate" class="primary" type="button" disabled>
+        <span id="generate-label">Generate image</span>
+        <svg id="generate-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        <span class="spinner" id="spinner" hidden aria-hidden="true"></span>
+      </button>
+      <p id="message" class="message" role="status"></p>
+    </aside>
+
+    <section class="workspace" aria-labelledby="preview-title">
+      <div class="toolbar">
+        <h2 id="preview-title">Preview</h2>
+        <div class="view-switch" role="group" aria-label="Comparison view">
+          <button id="side-view" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></svg>
+            Side by side
+          </button>
+          <button id="slider-view" type="button" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M7 8l-4 4 4 4m10-8 4 4-4 4"/></svg>
+            Slider
+          </button>
+        </div>
+      </div>
+      <div class="stage">
+        <div id="side-panel" class="preview-grid">
+          <figure class="preview tv-cabinet">
+            <figcaption><span>Original</span><small id="input-dimensions">Square crop</small></figcaption>
+            <div class="bezel">
+              <button class="tv-screen" id="original-screen" type="button" aria-label="Choose a photo">
+                <span id="original-empty" class="empty"><b aria-hidden="true">+</b>Choose a photo</span>
+                <img id="original" alt="Original cat portrait" hidden draggable="false">
+              </button>
+            </div>
+            <div class="hardware" aria-hidden="true">
+              <i class="lamp"></i><i class="grille"></i>
+              <div class="keys"><i></i><i></i><i></i></div><i class="dial"></i>
+            </div>
+          </figure>
+          <figure class="preview tv-cabinet ivory">
+            <figcaption><span>Generated</span><small id="output-dimensions">256 × 256</small></figcaption>
+            <div class="bezel">
+              <button class="tv-screen" id="result-screen" type="button" aria-label="Enlarge generated image" disabled>
+                <span id="result-empty" class="empty"><span id="result-placeholder">Awaiting image</span></span>
+                <img id="result" alt="Generated cat portrait" hidden draggable="false">
+                <span id="result-busy" class="empty" hidden><span class="spinner"></span>Generating…</span>
+              </button>
+            </div>
+            <div class="hardware" aria-hidden="true">
+              <i class="lamp"></i><i class="grille"></i>
+              <div class="keys"><i></i><i></i><i></i></div><i class="dial"></i>
+            </div>
+          </figure>
+        </div>
+        <div class="slider-panel" id="slider-panel" hidden>
+          <div class="tv-cabinet">
+            <div class="compare-labels"><span>Original</span><span>Generated</span></div>
+            <div class="bezel">
+              <div class="compare-stage" id="compare-stage">
+                <img id="compare-after" alt="Generated cat portrait" draggable="false">
+                <img id="compare-before" alt="Original cat portrait" draggable="false">
+                <div class="compare-divider" aria-hidden="true"><span>‹ ›</span></div>
+                <input id="compare-range" type="range" min="0" max="100" value="50" aria-label="Original image reveal percentage">
+              </div>
+            </div>
+            <div class="hardware" aria-hidden="true">
+              <i class="lamp"></i><i class="grille"></i>
+              <div class="keys"><i></i><i></i><i></i></div><i class="dial"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="workspace-footer">
+        <span id="result-meta" aria-live="polite"></span>
+        <a id="download" class="secondary" aria-disabled="true" tabindex="-1" download="grumpify-cat.png">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <span id="download-label">Download PNG</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>Processed locally</span>
+    <span>CycleGAN · 256 × 256 PNG</span>
+  </footer>
+
+  <dialog id="crop-dialog" aria-labelledby="crop-title" aria-describedby="crop-tip crop-description">
+    <div class="dialog-heading">
+      <h2 id="crop-title">Frame your cat</h2>
+      <button id="close-crop" class="close" type="button" aria-label="Cancel crop">×</button>
+    </div>
+    <p id="crop-tip"><strong>For best results, crop to your cat’s face.</strong> Keep both eyes, the nose and the mouth inside the square.</p>
+    <div class="crop-wrap">
+      <canvas id="crop-canvas" width="768" height="768" tabindex="0" aria-label="Crop preview. Use arrow keys to move the photo."></canvas>
+      <div class="crop-grid" aria-hidden="true"></div>
+    </div>
+    <p id="crop-description">Drag to position. Pinch or use the slider to zoom.</p>
+    <div class="zoom-row"><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="5" value="1" step="0.01"><output id="zoom-value" for="zoom">1.0×</output></div>
+    <p id="crop-message" class="message" role="status"></p>
+    <div class="dialog-footer">
+      <button class="text-button" id="reset-crop" type="button">Reset</button>
+      <button id="cancel-crop" class="secondary" type="button">Cancel</button>
+      <button id="apply-crop" class="primary" type="button">Use crop</button>
+    </div>
+  </dialog>
+
+  <dialog id="large-preview" aria-labelledby="large-title">
+    <div class="dialog-heading">
+      <h2 id="large-title">Original</h2>
+      <button type="button" id="close-large" aria-label="Close preview" class="close">×</button>
+    </div>
+    <img id="large-image" alt="">
+    <div id="large-switch" role="group" aria-label="Choose image to enlarge" class="view-switch">
+      <button id="large-before" type="button" aria-pressed="true">Original</button>
+      <button id="large-after" type="button" aria-pressed="false">Generated</button>
+    </div>
+  </dialog>
+</body>
+</html>
